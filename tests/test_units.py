@@ -264,3 +264,42 @@ def test_a_bad_config_answers_500_with_its_message(tmp_path: Path) -> None:
     response = TestClient(create_app(tmp_path)).get("/a.md")
     assert response.status_code == 500
     assert response.text == f"{tmp_path / 'md-viewer.toml'}: [tree] ignore is not a list of strings"
+
+
+def test_text_opens_as_source_and_binary_is_served_as_is(tmp_path: Path) -> None:
+    (tmp_path / ".gitignore").write_text("*.log\n")
+    (tmp_path / "Dockerfile").write_text("FROM scratch\n")
+    (tmp_path / "logo.svg").write_text("<svg/>\n")
+    (tmp_path / "blob").write_bytes(b"\x89PNG\x00\x01")
+    client = TestClient(create_app(tmp_path))
+    for text in ("/.gitignore", "/Dockerfile"):
+        assert client.get(text).headers["content-type"].startswith("text/html")
+    assert client.get("/logo.svg").headers["content-type"] == "image/svg+xml"  # in the default binary list
+    blob = client.get("/blob")
+    assert blob.headers["content-type"] == "application/octet-stream" and blob.content == b"\x89PNG\x00\x01"
+    assert client.get("/blob?view=raw").content == b"\x89PNG\x00\x01"
+
+
+def test_the_config_binary_list_matches_names_and_any_case_suffixes(tmp_path: Path) -> None:
+    (tmp_path / "md-viewer.toml").write_text('[files]\nbinary = [".csv", "LICENSE"]\n')
+    for name in ("a.CSV", "LICENSE", "logo.svg"):
+        (tmp_path / name).write_text("x\n")
+    client = TestClient(create_app(tmp_path))
+    assert client.get("/a.CSV").headers["content-type"].startswith("text/csv")
+    assert client.get("/LICENSE").headers["content-type"] == "application/octet-stream"
+    assert client.get("/logo.svg").headers["content-type"].startswith("text/html")  # the toml replaces the default
+
+
+@pytest.mark.parametrize(
+    ("toml", "message"),
+    [
+        ('[files]\nbinary = ".png"\n', "[files] binary is not a list of strings"),
+        ('[files]\nbinary = ["a/b"]\n', "[files] binary has a bad entry 'a/b'"),
+        ('[files]\nbinary = ["."]\n', "[files] binary has a bad entry '.'"),
+        ("[files]\ntext = []\n", "[files] holds only `binary`"),
+    ],
+)
+def test_a_bad_files_table_is_an_error(tmp_path: Path, toml: str, message: str) -> None:
+    (tmp_path / "md-viewer.toml").write_text(toml)
+    (tmp_path / "a.md").write_text("# A\n")
+    assert TestClient(create_app(tmp_path)).get("/a.md").text == f"{tmp_path / 'md-viewer.toml'}: {message}"

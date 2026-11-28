@@ -1,4 +1,5 @@
-"""`md-viewer.toml`: what the file tree, listings, `notes` and `links` leave out, and the walk that applies it."""
+"""`md-viewer.toml`: what the file tree, listings, `notes` and `links` leave out, the walk that applies it, and
+which files are served as-is."""
 
 from __future__ import annotations
 
@@ -36,9 +37,20 @@ class Ignore:
 
 
 @dataclass(frozen=True)
+class Binary:
+    """The `[files] binary` list: each entry matches a file's name, or its suffix in any case (`.png`)."""
+
+    entries: frozenset[str] = frozenset()
+
+    def __call__(self, path: Path) -> bool:
+        return path.name in self.entries or path.suffix.lower() in self.entries
+
+
+@dataclass(frozen=True)
 class Config:
     tree: Ignore
     check: Ignore
+    binary: Binary
 
 
 def parse_config(text: str, base: Path, source: str) -> Config:
@@ -47,9 +59,9 @@ def parse_config(text: str, base: Path, source: str) -> Config:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"{source}: {exc}") from None
-    unknown = sorted(set(data) - set(LISTS))
+    unknown = sorted(set(data) - {*LISTS, "files"})
     if unknown:
-        raise ConfigError(f"{source}: unknown key {unknown[0]!r}; expected [tree] and [check]")
+        raise ConfigError(f"{source}: unknown key {unknown[0]!r}; expected [tree], [check] and [files]")
     lists: dict[str, Ignore] = {}
     for name in LISTS:
         table = data.get(name, {})
@@ -66,7 +78,19 @@ def parse_config(text: str, base: Path, source: str) -> Config:
                 raise ConfigError(f"{source}: [{name}] ignore has a bad entry {entry!r}")
             (paths if "/" in cleaned else names).add(cleaned)
         lists[name] = Ignore(base, frozenset(names), frozenset(paths))
-    return Config(**lists)
+    return Config(**lists, binary=parse_binary(data.get("files", {}), source))
+
+
+def parse_binary(table: object, source: str) -> Binary:
+    if not isinstance(table, dict) or set(table) - {"binary"}:
+        raise ConfigError(f"{source}: [files] holds only `binary`")
+    entries = table.get("binary", [])
+    if not isinstance(entries, list) or not all(isinstance(e, str) for e in entries):
+        raise ConfigError(f"{source}: [files] binary is not a list of strings")
+    for entry in entries:
+        if not entry.strip(".") or "/" in entry:
+            raise ConfigError(f"{source}: [files] binary has a bad entry {entry!r}")
+    return Binary(frozenset(entries))
 
 
 def find_config(start: Path) -> Config:

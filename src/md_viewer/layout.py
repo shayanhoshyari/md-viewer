@@ -58,20 +58,17 @@ def tree_html(root: Path) -> str:
     return '<ul class="tree-root">' + "\n".join(render(nested, "")) + "</ul>"
 
 
-def view_links(rel: Path, current: str, *, markdown: bool, source: bool = True, raw: bool = True) -> str:
-    """Tab bar of the file's views; Source is the default view for non-Markdown.
-
-    A file of an unknown type only has Diff, plus Raw when it looks like text.
-    """
+def view_links(rel: Path, current: str, *, markdown: bool, text: bool = True) -> str:
+    """Tab bar of the file's views; Source is the default view for non-Markdown, and a binary file only has Diff."""
     href = "/" + quote(rel.as_posix())
     diff = ("diff", "Diff", href + "?view=diff")
     source_tab = ("source", "Source", href + "?view=source" if markdown else href)
     raw_tab = ("raw", "Raw", href + "?view=raw")
-    if markdown:
+    if not text:
+        options = [diff]
+    elif markdown:
         edit = ("edit", "Edit", href + "?view=edit")
         options = [("rendered", "Rendered", href), edit, diff, source_tab, raw_tab, ("pdf", "PDF", href + "?view=pdf")]
-    elif not source:
-        options = [diff, raw_tab] if raw else [diff]
     else:
         options = [source_tab, diff, raw_tab]
     links = [

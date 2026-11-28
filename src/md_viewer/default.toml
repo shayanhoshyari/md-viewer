@@ -5,3 +5,7 @@ ignore = [".git", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".ruf
 
 [check]
 ignore = [".git", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".DS_Store"]
+
+[files]
+# Served as-is, for the browser to show or download. Anything else that is UTF-8 text opens as source.
+binary = [".gif", ".ico", ".jpeg", ".jpg", ".pdf", ".png", ".svg", ".webp"]

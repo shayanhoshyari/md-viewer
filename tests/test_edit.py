@@ -81,6 +81,6 @@ def test_refusals(site: Path) -> None:
 
 def test_not_utf8(site: Path) -> None:
     (site / "latin.md").write_bytes(b"caf\xe9\n")
-    page = TestClient(create_app(site)).get("/latin.md?view=edit").text
-    assert "not UTF-8" in page and "<textarea" not in page
+    # Not text, so it is served as-is with no Edit view.
+    assert TestClient(create_app(site)).get("/latin.md?view=edit").content == b"caf\xe9\n"
     assert put(site, {"path": "latin.md", "version": current(site, "latin.md"), "text": "x"}).status_code == 400

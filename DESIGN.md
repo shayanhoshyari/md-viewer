@@ -83,7 +83,7 @@ Every request path is relative to the root. One route serves everything except t
 
 - `/_static/style.css`, `/_static/client.js`: package files from `static/`. `/_static/pygments.css`: the Pygments `friendly` style, scoped to `.code-block`.
 - A folder redirects to its `README.md`, else its `AGENTS.md`, else shows a listing of its entries (with `../` below the root).
-- A file whose suffix is in the source set (`.cjs .css .html .ini .js .json .jsx .md .mjs .py .pyi .sh .sql .toml .ts .tsx .yaml .yml`), or named `Makefile` or `OWNERS`, is text and gets views. Anything else, including images and PDFs, is served as-is with a type guessed from its name, except that `?view=diff` and `?view=raw` stay in the viewer: a file that looks like text (no NUL byte, valid UTF-8 in its first 8 KB) gets a diff and a `text/plain` Raw view (tabs `Diff | Raw`), and a binary file gets a diff page saying it is binary, with the source control panel (tab `Diff`).
+- A file is binary when the [config](#config)'s `[files] binary` list names it or its suffix, or when it doesn't look like text (a NUL byte or invalid UTF-8 in its first 8 KB). Anything else is text and gets views, whatever its name: `.gitignore`, `Dockerfile` and `.txt` open as source. A binary file is served as-is with a type guessed from its name, for the browser to show or download, except that `?view=diff` gives a diff page saying it is binary, with the source control panel (tab `Diff`).
 - Text files take `?view=`:
 
   | View | Markdown | Other text |
@@ -211,7 +211,7 @@ The Edit view of a markdown file is a plain textarea holding its source, for wri
 
 ## Config
 
-`md-viewer.toml` says what the file tree, directory listings, `notes` and `links` leave out. It is looked up from the served root (`serve`) or `PATH` (`notes`, `links`), then each folder above it up to the file system root, and the first one found is used. Files are never merged.
+`md-viewer.toml` says what the file tree, directory listings, `notes` and `links` leave out, and which files are served as-is. It is looked up from the served root (`serve`) or `PATH` (`notes`, `links`), then each folder above it up to the file system root, and the first one found is used. Files are never merged.
 
 ```toml
 [tree]   # the sidebar tree and directory listings
@@ -219,11 +219,15 @@ ignore = [".git", ".venv", "node_modules", "tmp"]
 
 [check]  # md-viewer notes and md-viewer links
 ignore = [".git", ".venv", "node_modules", "archive"]
+
+[files]  # served as-is instead of as text, see Routes and views
+binary = [".png", ".pdf", ".svg"]
 ```
 
 - An entry without `/` matches a file or folder with that name at any depth. An entry with `/` is a path relative to the folder holding the toml. A leading or trailing `/` is dropped, so `archive/` is a name. There are no globs and no negation. An ignored folder isn't entered.
-- With no toml found, the one packaged as `md_viewer/default.toml` is used. It ignores `.git`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache`, `.ruff_cache`, `.mypy_cache` and `.DS_Store` in both lists.
-- A toml that leaves a table out ignores nothing there. Other keys, an `ignore` that isn't a list of strings, or an entry that is empty or has a `.` or `..` part is an error naming the file: a usage error for the commands, and a 500 with the message for pages.
+- With no toml found, the one packaged as `md_viewer/default.toml` is used. It ignores `.git`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache`, `.ruff_cache`, `.mypy_cache` and `.DS_Store` in both lists. Its `binary` list is `.gif .ico .jpeg .jpg .pdf .png .svg .webp`.
+- A `binary` entry matches a file's name, or its suffix in any case: `.png`, `LICENSE`. An entry that is empty, only dots, or has a `/` is an error.
+- A toml that leaves a table out ignores nothing there, or with `[files]`, marks no file binary. Other keys, an `ignore` that isn't a list of strings, or an entry that is empty or has a `.` or `..` part is an error naming the file: a usage error for the commands, and a 500 with the message for pages.
 - The toml is read again on every walk, so an edit applies on the next page load.
 - Nothing else is left out: hidden files and folders are walked, and the tree lists every file type. `.gitignore` and `.ignore` files aren't read (the source control panel goes by git's own rules, see [Diff](#diff)).
 - Every walk skips symlinks: they are neither listed nor entered. A file reached by URL is still served when it resolves inside the root.

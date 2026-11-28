@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.0 - 2026-11-28
+
+- Any file that looks like text opens as highlighted source, whatever its name: `.gitignore`, `Dockerfile`, `LICENSE`, `.txt`, `.env` and other files with no known suffix no longer download or show as bare text. "Looks like text" is no NUL byte and valid UTF-8 in the first 8 KB, so a non-UTF-8 file, markdown included, is served as-is.
+- `md-viewer.toml` takes `[files] binary`, a list of names and suffixes served as-is for the browser to show or download. The packaged default lists `.gif .ico .jpeg .jpg .pdf .png .svg .webp`. A toml that leaves `[files]` out marks no file binary by name, so an SVG then opens as source.
+
 ## 0.26.0 - 2026-11-25
 
 - An `md-viewer.toml`, the first one found in the folder or above it, says what is left out: `[tree] ignore` for the file tree and directory listings, `[check] ignore` for `notes` and `links`. An entry is a name matched at any depth or a path relative to the toml. With no toml, a packaged default leaves out `.git`, `.venv`, `node_modules`, `__pycache__`, the tool caches and `.DS_Store`.

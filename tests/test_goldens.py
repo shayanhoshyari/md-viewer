@@ -56,7 +56,7 @@ CASES = [
     ("listing-sub", "repo", "/notes/"),
     ("readme-redirect", "repo", "/docs"),
     ("binary-png", "repo", "/image.png"),
-    ("binary-txt", "repo", "/notes/plain.txt"),
+    ("source-txt", "repo", "/notes/plain.txt"),
     ("not-found", "repo", "/missing.md"),
     ("escape-symlink", "repo", "/escape.md"),
     ("escape-dotdot", "repo", "/%2e%2e/outside.md"),

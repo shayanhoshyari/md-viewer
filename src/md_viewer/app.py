@@ -19,8 +19,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from pydantic import BaseModel, ValidationError
 from starlette.background import BackgroundTask
 
-from md_viewer.config import ConfigError
-from md_viewer.constants import BINARY_EXTS, SOURCE_EXTS
+from md_viewer.config import ConfigError, find_config
 from md_viewer.diff import render_diff
 from md_viewer.highlight import PYGMENTS_FORMATTER, render_source
 from md_viewer.layout import CLIENT_JS, STYLE, directory_listing, page, resolve_safe, short_path, view_links
@@ -273,30 +272,18 @@ def create_app(root: Path, server_id: str | None = None, restart_argv: list[str]
                     href = "/" + quote((rel / index).as_posix())
                     return RedirectResponse(href)
             return HTMLResponse(page(root, rel.as_posix() or ".", directory_listing(root, target, rel), rel))
-        suffix = target.suffix.lower()
-        is_text = suffix in SOURCE_EXTS or target.name in {"Makefile", "OWNERS"}
-        is_markdown = suffix == ".md"
-        if view in {"diff", "raw"} and not is_text:
-            # Files of other types get a diff and a plain-text Raw view when they look like text,
-            # so the source control panel's links stay in the viewer instead of downloading.
-            looks_text = suffix not in BINARY_EXTS and looks_like_text(target)
-            if view == "raw" and looks_text:
-                return Response(target.read_bytes(), media_type="text/plain; charset=utf-8")
-            if view == "diff":
-                views = view_links(rel, "diff", markdown=False, source=False, raw=looks_text)
-                diff = render_diff(target, request.query_params, binary=not looks_text)
-                panel = ""
-                if diff.repo is not None and diff.request is not None:
-                    panel = source_control_panel(diff.repo, root, target, diff.request, diff.selection)
-                return HTMLResponse(page(root, target.name, diff.body, rel, views, panel), status_code=diff.status)
-        if suffix in BINARY_EXTS or not is_text:
+        is_markdown = target.suffix.lower() == ".md"
+        binary = find_config(root).binary(target) or not looks_like_text(target)
+        if binary and view != "diff":
+            # Served as-is for the browser to show or download. The diff stays in the viewer, so the
+            # source control panel's links don't download.
             media_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
             return Response(target.read_bytes(), media_type=media_type)
         if view == "raw":
             return Response(target.read_bytes(), media_type="text/plain; charset=utf-8")
         if view == "diff":
-            views = view_links(rel, "diff", markdown=is_markdown)
-            diff = render_diff(target, request.query_params, markdown=is_markdown)
+            views = view_links(rel, "diff", markdown=is_markdown, text=not binary)
+            diff = render_diff(target, request.query_params, markdown=is_markdown, binary=binary)
             panel = ""
             if diff.repo is not None and diff.request is not None:
                 panel = source_control_panel(diff.repo, root, target, diff.request, diff.selection)
