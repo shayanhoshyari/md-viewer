@@ -21,6 +21,8 @@ ORIGIN = "http://127.0.0.1:8123"
         ('say "hi" -->', 'a "quoted" \\ bit'),
         ("multi\nline\n\ttext", "two\nlines"),
         ("a | b", "c | d"),
+        ("split on \\n, not \\\\n", ""),
+        ("ends with -->\nnext | line", "x"),
     ],
 )
 @pytest.mark.parametrize("lead", ["  ", "| x | y | "])
@@ -32,8 +34,29 @@ def test_format_round_trip(text: str, quote: str, lead: str) -> None:
     assert note is not None
     assert note.lead == lead
     assert note.on_row == (lead != "  ")
-    assert note.text == " ".join(text.split()).replace("-->", "-- >")
+    assert note.text == "\n".join(" ".join(part.split()) for part in text.split("\n")).replace("-->", "-- >")
     assert note.quote == " ".join(quote.split())
+
+
+@pytest.mark.parametrize(
+    ("text", "written", "read"),
+    [
+        ("one\ntwo", "one\\ntwo", "one\ntwo"),
+        ("\r\n\n a \r\n\n\n\n  b  \n\n", "a\\n\\nb", "a\n\nb"),
+        ("the text \\n", "the text \\\\n", "the text \\n"),
+        ("c:\\temp", "c:\\temp", "c:\\temp"),
+    ],
+)
+def test_line_breaks(text: str, written: str, read: str) -> None:
+    line = format_note(text)
+    assert line == f"<!-- note: {written} -->"
+    note = parse_note(line)
+    assert note is not None and note.text == read
+
+
+def test_hand_written_line_breaks() -> None:
+    note = parse_note(r"<!-- note: first\nsecond, a literal \\n -->")
+    assert note is not None and note.text == "first\nsecond, a literal \\n"
 
 
 @pytest.mark.parametrize(

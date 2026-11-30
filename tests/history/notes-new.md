@@ -5,7 +5,7 @@ A paragraph that has a note.
 <!-- note "paragraph": and add an example -->
 
 - First item
-  <!-- note "item": say which item -->
+  <!-- note "item": say which item\nand why -->
 - Second item
 
 ```py

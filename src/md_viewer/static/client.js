@@ -217,7 +217,24 @@ document.querySelectorAll('.content table').forEach(function (table) {
         where.className = 'server-path';
         where.textContent = s.label;
         a.append(name, where);
-        li.appendChild(a);
+        // × asks that server to stop itself; its /_kill takes requests from any page on this machine.
+        var stop = document.createElement('button');
+        stop.className = 'server-stop';
+        stop.type = 'button';
+        stop.textContent = '×';
+        stop.title = 'Stop this server';
+        stop.addEventListener('click', function () {
+          stop.disabled = true;
+          fetch(new URL('/_kill', s.url), { method: 'POST' }).then(function (r) {
+            if (!r.ok) throw new Error('answered ' + r.status);
+            li.remove();
+            if (!list.children.length) note('No other servers');
+          }).catch(function (err) {
+            stop.disabled = false;
+            where.textContent = 'Could not stop: ' + err.message;
+          });
+        });
+        li.append(a, stop);
         return li;
       }));
     }).catch(function () { note('Could not list servers'); });

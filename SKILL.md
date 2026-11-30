@@ -33,7 +33,7 @@ The Diff tab has a source control panel on the right (changed files, then Uncomm
 
 ## Notes
 
-On the Rendered tab, the user can leave a note on a block or a table row (hover it, click **+ note**; selecting text first quotes it), one per block. They are saved into the file as comments: a line right after the block, e.g. `<!-- note "quoted words": tighten this -->`, or at the end of a table row's line, e.g. `| Acme | open | <!-- note: follow up -->`. In a note, `\|` stands for `|`. [DESIGN.md](DESIGN.md#notes) has the format.
+On the Rendered tab, the user can leave a note on a block or a table row (hover it, click **+ note**; selecting text first quotes it), one per block. They are saved into the file as comments: a line right after the block, e.g. `<!-- note "quoted words": tighten this -->`, or at the end of a table row's line, e.g. `| Acme | open | <!-- note: follow up -->`. In a note, `\n` is a line break, `\\n` the text `\n`, and `\|` stands for `|`. [DESIGN.md](DESIGN.md#notes) has the format.
 
 When asked to check, handle or address the notes:
 

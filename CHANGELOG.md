@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.0 - 2026-11-30
+
+- In the sidebar's server list, hovering another server shows ×, which stops it. Each server has a new `POST /_kill`, which any page on this machine may call.
+- Line breaks in a note are kept: the note stays one line in the file, with each break written `\n` (the text `\n` itself is `\\n`). The note box, the rendered diff and `md-viewer notes` show them. Spaces within a line are still collapsed, and blank lines are trimmed to one in a row.
+
 ## 0.27.0 - 2026-11-28
 
 - Any file that looks like text opens as highlighted source, whatever its name: `.gitignore`, `Dockerfile`, `LICENSE`, `.txt`, `.env` and other files with no known suffix no longer download or show as bare text. "Looks like text" is no NUL byte and valid UTF-8 in the first 8 KB, so a non-UTF-8 file, markdown included, is served as-is.

@@ -51,8 +51,13 @@ content-type: text/html; charset=utf-8
 </div></div><div class="brow"><div class="bcell same markdown-body"><p>A paragraph that has a note.</p>
 </div></div><div class="brow"><div class="bcell same markdown-body"><aside class="md-note"><div class="md-note-text">tighten this</div></aside>
 </div></div><div class="brow"><div class="bcell add markdown-body"><aside class="md-note"><div class="md-note-quote">paragraph</div><div class="md-note-text">and add an example</div></aside>
-</div></div><div class="brow"><div class="bcell same markdown-body"><ul>
+</div></div><div class="brow"><div class="bcell del markdown-body"><ul>
 <li>First item<aside class="md-note"><div class="md-note-quote">item</div><div class="md-note-text">say which item</div></aside>
+</li>
+</ul>
+</div><div class="bcell add markdown-body"><ul>
+<li>First item<aside class="md-note"><div class="md-note-quote">item</div><div class="md-note-text">say which item
+<mark>and why</mark></div></aside>
 </li>
 </ul>
 </div></div><div class="brow"><div class="bcell same markdown-body"><ul>

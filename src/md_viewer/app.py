@@ -7,12 +7,13 @@ import html
 import json
 import mimetypes
 import os
+import signal
 import sys
 import tempfile
 from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -74,11 +75,28 @@ def error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
-def same_origin(request: Request) -> bool:
-    """Host is a loopback name (not a rebound DNS name) and Origin is this same server."""
+def loopback_host(request: Request) -> bool:
+    """Host is a loopback name, not a rebound DNS name."""
     host = request.headers.get("host", "")
-    hostname = host.rsplit(":", 1)[0] if not host.endswith("]") else host
-    return hostname in LOOPBACK_HOSTS and request.headers.get("origin") == f"http://{host}"
+    return (host.rsplit(":", 1)[0] if not host.endswith("]") else host) in LOOPBACK_HOSTS
+
+
+def same_origin(request: Request) -> bool:
+    """Host is a loopback name and Origin is this same server."""
+    return loopback_host(request) and request.headers.get("origin") == f"http://{request.headers.get('host', '')}"
+
+
+def loopback_origin(origin: str) -> bool:
+    """Origin is a page served over http from this machine, on any port."""
+    try:
+        parts = urlsplit(origin)
+        _ = parts.port  # raises on a bad port
+    except ValueError:
+        return False
+    hostname = parts.hostname or ""
+    if ":" in hostname:
+        hostname = f"[{hostname}]"
+    return parts.scheme == "http" and hostname in LOOPBACK_HOSTS
 
 
 def write_atomically(path: Path, text: str) -> None:
@@ -175,6 +193,11 @@ def exec_restart(server_id: str | None, argv: list[str]) -> None:
     os.execv(argv[0], argv)
 
 
+def stop_self() -> None:
+    """Shut down as on `SIGTERM`: uvicorn finishes, the server unregisters and removes its logs."""
+    os.kill(os.getpid(), signal.SIGTERM)
+
+
 def create_app(root: Path, server_id: str | None = None, restart_argv: list[str] | None = None) -> FastAPI:
     """`server_id` is this server's registry id; without one, `/_servers` lists only this server.
 
@@ -224,6 +247,17 @@ def create_app(root: Path, server_id: str | None = None, restart_argv: list[str]
         return JSONResponse(
             {"restarting": True}, status_code=202, background=BackgroundTask(exec_restart, server_id, restart_argv)
         )
+
+    @app.post("/_kill", status_code=202)
+    def kill(request: Request) -> JSONResponse:
+        """Stop this server, after this answer. Any page on this machine may ask, so another server's sidebar can."""
+        origin = request.headers.get("origin")
+        if not loopback_host(request) or (origin is not None and not loopback_origin(origin)):
+            return error(403, "only pages on this machine may stop the server")
+        if server_id is None:
+            return error(404, "this server can't stop itself")
+        headers = {"Access-Control-Allow-Origin": origin} if origin is not None else None
+        return JSONResponse({"stopping": True}, status_code=202, headers=headers, background=BackgroundTask(stop_self))
 
     async def write_request[M: BaseModel](request: Request, model: type[M]) -> M | JSONResponse:
         """The write request's body, or the error to answer with."""

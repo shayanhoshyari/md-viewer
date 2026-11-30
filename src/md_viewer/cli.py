@@ -194,7 +194,9 @@ def notes_report(files: list[Path]) -> str:
                 lines.append(f"  > … {len(found.source) - len(shown)} more lines")
             if found.note.quote:
                 lines.append(f"  quote: {found.note.quote}")
-            lines.append(f"  note: {found.note.text}")
+            first, *rest = found.note.text.split("\n")
+            lines.append(f"  note: {first}")
+            lines.extend(f"        {line}".rstrip() for line in rest)
             entries.append("\n".join(lines))
     return "\n\n".join(entries)
 

@@ -89,6 +89,14 @@ def test_notes_report_top_of_file_and_long_blocks(tmp_path: Path, monkeypatch: p
     assert "  > … 7 more lines\n  note: long" in report
 
 
+def test_notes_report_line_breaks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "a.md").write_text("Para\n<!-- note: one\\ntwo\\n\\nthree -->\n")
+    assert notes_report([Path("a.md")]) == (
+        "a.md:2  paragraph, line 1\n  > Para\n  note: one\n        two\n\n        three"
+    )
+
+
 def test_notes_command_prints_nothing_without_notes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     (tmp_path / "a.md").write_text("# T\n\n<!-- not a note -->\n")
     assert main(["notes", str(tmp_path)]) == 0

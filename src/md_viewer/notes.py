@@ -47,12 +47,27 @@ def parse_note(line: str) -> Note | None:
     if not match:
         return None
     quote = re.sub(r"\\(.)", r"\1", match["quote"] or "")
-    return Note(match["lead"], quote, match["text"].replace("\\|", "|"))
+    return Note(match["lead"], quote, decode_breaks(match["text"].replace("\\|", "|")))
+
+
+def decode_breaks(text: str) -> str:
+    """`\\n` is a line break; a longer run of backslashes before `n` loses one."""
+    return re.sub(r"\\+n", lambda m: "\n" if len(m[0]) == 2 else m[0][1:], text)
+
+
+def encode_breaks(text: str) -> str:
+    """The text on one line, a line break written `\\n`: spaces collapsed, blank runs cut to one, trimmed."""
+    lines = [" ".join(line.split()) for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip("\n")
+    return re.sub(r"(\\+)n", r"\1\\n", text).replace("\n", "\\n")
 
 
 def clean(text: str) -> str:
     """One line that can't close the comment early."""
-    text = " ".join(text.split())
+    return no_close(" ".join(text.split()))
+
+
+def no_close(text: str) -> str:
     while "-->" in text:
         text = text.replace("-->", "-- >")
     return text
@@ -60,7 +75,7 @@ def clean(text: str) -> str:
 
 def format_note(text: str, quote: str = "", lead: str = "") -> str:
     """The note as it ends a line: `lead` is a note line's indent, or a row's line plus one space."""
-    text = clean(text).replace("|", "\\|")
+    text = no_close(encode_breaks(text)).replace("|", "\\|")
     quote = clean(quote).replace("\\", "\\\\").replace('"', '\\"').replace("|", "\\|")
     head = f'note "{quote}"' if quote else "note"
     return f"{lead}<!-- {head}: {text} -->"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import signal
 import socket
 import subprocess
 import sys
@@ -154,6 +155,34 @@ def test_restart_route_answers_then_execs(state: Path, tmp_path: Path, monkeypat
     assert response.status_code == 202
     assert calls == [["/py", "/py", "-m", "md_viewer", "serve", str(tmp_path)]]
     assert not path.exists()
+
+
+@pytest.mark.parametrize(
+    ("headers", "status"),
+    [
+        ({}, 202),
+        ({"origin": "http://127.0.0.1:9999"}, 202),
+        ({"origin": "http://localhost:1"}, 202),
+        ({"origin": "http://[::1]:8000"}, 202),
+        ({"origin": "http://evil.example"}, 403),
+        ({"origin": "https://127.0.0.1:9999"}, 403),
+        ({"origin": "null"}, 403),
+        ({"host": "rebound.example:8123"}, 403),
+    ],
+)
+def test_kill_route(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, headers: dict[str, str], status: int) -> None:
+    signals: list[int] = []
+    monkeypatch.setattr("md_viewer.app.os.kill", lambda pid, sig: signals.append(sig))
+    client = TestClient(create_app(tmp_path, "self"), base_url="http://127.0.0.1:8123")
+    response = client.post("/_kill", headers=headers)
+    assert response.status_code == status
+    assert signals == ([signal.SIGTERM] if status == 202 else [])
+    assert response.headers.get("access-control-allow-origin") == (headers.get("origin") if status == 202 else None)
+
+
+def test_kill_route_without_an_id(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("md_viewer.app.os.kill", lambda pid, sig: pytest.fail("must not signal"))
+    assert TestClient(create_app(tmp_path), base_url="http://127.0.0.1:8123").post("/_kill").status_code == 404
 
 
 def test_restart_route_without_a_command(tmp_path: Path) -> None:
