@@ -1,6 +1,6 @@
 # md-viewer development notes
 
-`DESIGN.md` is the source of truth: change it first, then the code in `src/md_viewer/`, then `SKILL.md`, which links to it instead of repeating it.
+`DESIGN.md` is the source of truth: change it first, then the code in `src/md_viewer/`, then `skills/xv-md-viewer/SKILL.md`, which links to it instead of repeating it.
 
 - Using the viewer needs nothing beyond `bin/md-viewer`. `make dev` installs the dev tools.
 - Run `make lint test` before handing off. Tests are offline and drive the app with `TestClient`.

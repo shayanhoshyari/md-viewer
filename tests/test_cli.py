@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 import os
 import signal
@@ -185,6 +186,25 @@ def test_list_command_prints_a_table(monkeypatch: pytest.MonkeyPatch, capsys: py
         ["/a", "1", "4321", "http://127.0.0.1:1/"],
         ["~/notes", "8000", "99", "http://127.0.0.1:8000/"],
     ]
+
+
+def test_list_command_prints_json(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    home = Path.home()
+    servers = [Server(id="a", port=1, root="/a", pid=4321), Server(id="b", port=8000, root=str(home / "notes"), pid=99)]
+    monkeypatch.setattr("md_viewer.cli.live_servers", lambda _: servers)
+    assert main(["list", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == [
+        {"root": "/a", "label": "/a", "port": 1, "pid": 4321, "url": "http://127.0.0.1:1/"},
+        {"root": str(home / "notes"), "label": "~/notes", "port": 8000, "pid": 99, "url": "http://127.0.0.1:8000/"},
+    ]
+
+
+def test_list_command_prints_an_empty_json_array(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("md_viewer.cli.live_servers", lambda _: [])
+    assert main(["list", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == []
 
 
 def test_list_command_without_servers(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:

@@ -31,7 +31,7 @@ md-viewer restart
   - If a live server already serves the same root, the command prints the URL line with that server's port and exits 0, starting nothing.
   - Otherwise it starts `python -m md_viewer serve PATH --host H --port N --log-file [FILE]` (`FILE` when given) in a new session (`setsid`), with stdin, stdout and stderr on `/dev/null`: no controlling terminal, so closing the terminal, Ctrl-C and the end of an agent's background task don't reach it. When the command exits, launchd (process 1) adopts the server.
   - It waits, for up to 15 seconds, until a registry entry with the child's process ID answers, then prints the URL line and exits 0. If the child exits first, or the wait runs out (the child is then killed), it prints `failed to start, see <log>` to stderr and exits 1. An error before logging is set up is lost; running in the foreground shows it.
-- `bin/md-viewer` runs the package with `uv run --frozen --no-dev --project <skill folder>`, so it works from any directory and through the `~/.local/bin/md-viewer` link. The first run builds `.venv/`.
+- `bin/md-viewer` runs the package with `uv run --frozen --no-dev --project <this folder>`, so it works from any directory and through the `~/.local/bin/md-viewer` link that `./install` makes. The first run builds `.venv/`.
 
 ### md-viewer notes
 
@@ -59,6 +59,8 @@ Lists relative links and images that point at a missing file or heading, in ever
 ### md-viewer list
 
 Lists every running server, for finding one again after its tab is closed. It reads the [registry](#server-list) like any reader, pruning dead entries, and prints a table (with `rich`) of one row per server, sorted by root: its path (`~/notes`), port, process ID and URL. No servers prints nothing. It exits 0.
+
+`--json` prints one JSON array instead, for other tools: `[{root, label, port, pid, url}]`, sorted by root, with `root` the absolute path and `label` the root with the home folder written `~`. No servers prints `[]`.
 
 ### md-viewer restart
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.30.0 - 2026-12-07
+
+- `./install` links the `md-viewer` command into `~/.local/bin/` and the skill into the skill folders of Claude Code, Codex and Antigravity; `./uninstall` removes the links. They replace the `ln -s` lines in the README.
+
+## 0.29.0 - 2026-12-01
+
+- `md-viewer list --json` prints the running servers as a JSON array, `[{root, label, port, pid, url}]`, for other tools to read.
+
 ## 0.28.0 - 2026-11-30
 
 - In the sidebar's server list, hovering another server shows ×, which stops it. Each server has a new `POST /_kill`, which any page on this machine may call.

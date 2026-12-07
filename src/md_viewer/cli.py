@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import logging.handlers
 import os
@@ -75,7 +76,9 @@ class LinksTarget:
 
 @dataclass(frozen=True)
 class ListTarget:
-    """`md-viewer list`: every running server."""
+    """`md-viewer list`: every running server, as a table or JSON."""
+
+    json: bool = False
 
 
 @dataclass(frozen=True)
@@ -123,9 +126,10 @@ def build_parser() -> argparse.ArgumentParser:
         description="List relative links and images that point at a missing file or heading.",
     )
     links.add_argument("path", nargs="?", default=Path.cwd(), type=Path, help="folder of markdown files")
-    commands.add_parser(
+    listing = commands.add_parser(
         "list", help="list running servers and their URLs", description="List every running server and its URL."
     )
+    listing.add_argument("--json", action="store_true", help="print a JSON array, for other tools")
     commands.add_parser(
         "restart",
         help="restart every running server on the current code",
@@ -144,7 +148,7 @@ def parse_args(argv: list[str] | None = None) -> Target | NotesTarget | LinksTar
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "list":
-        return ListTarget()
+        return ListTarget(json=args.json)
     if args.command == "restart":
         return RestartTarget()
     if not args.path.exists():
@@ -201,9 +205,16 @@ def notes_report(files: list[Path]) -> str:
     return "\n\n".join(entries)
 
 
-def list_servers() -> int:
-    """`md-viewer list`: a table of the running servers, one row each."""
+def list_servers(as_json: bool = False) -> int:
+    """`md-viewer list`: a table of the running servers, one row each, or a JSON array with `--json`."""
     servers = live_servers(None)
+    if as_json:
+        entries = [
+            {"root": s.root, "label": short_path(Path(s.root)), "port": s.port, "pid": s.pid, "url": s.url}
+            for s in servers
+        ]
+        print(json.dumps(entries))
+        return 0
     if not servers:
         return 0
     rows = [(short_path(Path(s.root)), str(s.port), str(s.pid), s.url) for s in servers]
@@ -277,7 +288,7 @@ def detach(target: Target) -> int:
 def main(argv: list[str] | None = None) -> int:
     target = parse_args(argv)
     if isinstance(target, ListTarget):
-        return list_servers()
+        return list_servers(target.json)
     if isinstance(target, RestartTarget):
         return restart_all()
     if isinstance(target, LinksTarget):

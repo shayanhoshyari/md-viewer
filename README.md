@@ -26,17 +26,21 @@ What md-viewer puts together is notes saved into the files themselves, where an 
 
 ## Install
 
-Needs [uv](https://docs.astral.sh/uv/getting-started/installation/). Clone it into Claude Code's skills folder:
+Needs [uv](https://docs.astral.sh/uv/getting-started/installation/). Clone it somewhere it can stay and run `install`:
 
 ```bash
-git clone https://github.com/shayanhoshyari/md-viewer ~/.claude/skills/md-viewer
+git clone https://github.com/shayanhoshyari/md-viewer ~/code/md-viewer
+cd ~/code/md-viewer
+./install
 ```
 
-Claude picks it up when you ask to view or preview markdown. To run it yourself, use `~/.claude/skills/md-viewer/bin/md-viewer serve [PATH]`, or `serve -d [PATH]` to leave it running in the background; the first run builds its venv. The PDF tab also needs `brew install pango`.
+`install` links the `md-viewer` command into `~/.local/bin/` (which should be on your `PATH`) and the skill into the skill folders of Claude Code, Codex and Antigravity. The command runs from the clone, so keep the folder; after a `git pull`, run `./install` again. `./uninstall` removes the links.
+
+Claude picks it up when you ask to view or preview markdown. To run it yourself, use `md-viewer serve [PATH]`, or `serve -d [PATH]` to leave it running in the background; the first run builds its venv. The PDF tab also needs `brew install pango`.
 
 ## More
 
-- [SKILL.md](SKILL.md): what Claude does with it, URL options for diffs, and handling notes.
+- [SKILL.md](skills/xv-md-viewer/SKILL.md): what Claude does with it, URL options for diffs, and handling notes.
 - [DESIGN.md](DESIGN.md): the full spec: routes, diff, notes, security.
 - [CHANGELOG.md](CHANGELOG.md): releases.
 - [AGENTS.md](AGENTS.md): development notes (`make dev lint test`).
