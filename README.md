@@ -1,5 +1,10 @@
 # md-viewer
 
+> [!TIP]
+> This tool is one part of a larger setup. [xiaoverse-operating-model](https://github.com/shayanhoshyari/xiaoverse-operating-model)
+> shows how I run life admin, projects and agent tools from one git repo of markdown, and how
+> this tool fits in with the others.
+
 A local markdown viewer, packaged as a [Claude Code](https://claude.com/claude-code) skill. Point it at a folder and it serves the markdown and source files as browsable pages: section numbers, a table of contents, a file tree, Mermaid and PlantUML diagrams, LaTeX math, and PDF export. A Diff tab shows git changes, source or rendered, beside a source control panel.
 
 It exists because VS Code's markdown preview shows one page at a time. Here every page has its own URL, so you can open many documents side by side in browser tabs.
