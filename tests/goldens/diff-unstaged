@@ -42,11 +42,11 @@ content-type: text/html; charset=utf-8
 <li><a href="/logo.bin">logo.bin</a></li>
 <li><a href="/notes.md">notes.md</a></li>
 <li><a href="/pair-a.md">pair-a.md</a></li>
-<li><a href="/staged.md">staged.md</a></li></ul>
+<li class="current"><button class="tree-copy" data-copy="<root>/staged.md" title="Copy full path">&#10697;</button><a href="/staged.md" class="current">staged.md</a></li></ul>
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">staged.md<button class="copy-path" data-copy="<root>/staged.md" title="Copy full path">&#10697;</button><div class="views"><a href="/staged.md">Rendered</a><a href="/staged.md?view=edit">Edit</a><a href="/staged.md?view=diff" class="active">Diff</a><a href="/staged.md?view=source">Source</a><a href="/staged.md?view=raw">Raw</a><a href="/staged.md?view=pdf">PDF</a></div></div>
+    <div class="path">staged.md<div class="views"><a href="/staged.md">Rendered</a><a href="/staged.md?view=edit">Edit</a><a href="/staged.md?view=diff" class="active">Diff</a><a href="/staged.md?view=source">Source</a><a href="/staged.md?view=raw">Raw</a><a href="/staged.md?view=pdf">PDF</a></div></div>
     <div class="diff-controls"><span class="toggle"><a href="?view=diff&amp;base=unstaged&amp;mode=text">Unified</a><a href="?view=diff&amp;base=unstaged&amp;layout=split&amp;mode=text" class="active">Split</a></span><span class="toggle"><a href="?view=diff&amp;base=unstaged&amp;layout=split&amp;mode=text" class="active">Text</a><a href="?view=diff&amp;base=unstaged&amp;layout=split">Rendered</a></span></div><p class="diff-label">Unstaged changes: index → working tree</p><table class="diff"><colgroup><col class="ln"><col><col class="ln"><col></colgroup><tbody><tr><td class="ln">2</td><td class="same"></td><td class="ln">2</td><td class="same"></td></tr><tr><td class="ln">3</td><td class="same">First line.</td><td class="ln">3</td><td class="same">First line.</td></tr><tr><td class="ln">4</td><td class="same">Second line, staged.</td><td class="ln">4</td><td class="same">Second line, staged.</td></tr><tr><td class="ln">5</td><td class="del">Third line.</td><td class="ln">5</td><td class="add">Third line<mark>, unstaged</mark>.</td></tr></tbody></table>
   </main>
   <button class="scm-toggle" title="Toggle source control">&#8644;</button>

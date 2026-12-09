@@ -40,7 +40,7 @@ content-type: text/html; charset=utf-8
 </ul></details></li>
 <li><a href="/clean.md">clean.md</a></li>
 <li><a href="/code.py">code.py</a></li>
-<li><a href="/dirty.md">dirty.md</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/dirty.md" title="Copy full path">&#10697;</button><a href="/dirty.md" class="current">dirty.md</a></li>
 <li><a href="/doc.md">doc.md</a></li>
 <li><a href="/image.png">image.png</a></li>
 <li><a href="/Makefile">Makefile</a></li>
@@ -49,7 +49,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">dirty.md<button class="copy-path" data-copy="<root>/dirty.md" title="Copy full path">&#10697;</button><div class="views"><a href="/dirty.md">Rendered</a><a href="/dirty.md?view=edit">Edit</a><a href="/dirty.md?view=diff" class="active">Diff</a><a href="/dirty.md?view=source">Source</a><a href="/dirty.md?view=raw">Raw</a><a href="/dirty.md?view=pdf">PDF</a></div></div>
+    <div class="path">dirty.md<div class="views"><a href="/dirty.md">Rendered</a><a href="/dirty.md?view=edit">Edit</a><a href="/dirty.md?view=diff" class="active">Diff</a><a href="/dirty.md?view=source">Source</a><a href="/dirty.md?view=raw">Raw</a><a href="/dirty.md?view=pdf">PDF</a></div></div>
     <p class="diff-label">base must be one of auto, uncommitted, staged, unstaged or a commit SHA, not &#x27;HEAD~1&#x27;</p>
   </main>
   <script type="module" src="/_static/client.js"></script>

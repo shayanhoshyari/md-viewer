@@ -43,13 +43,13 @@ content-type: text/html; charset=utf-8
 <li><a href="/dirty.md">dirty.md</a></li>
 <li><a href="/doc.md">doc.md</a></li>
 <li><a href="/image.png">image.png</a></li>
-<li><a href="/Makefile">Makefile</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/Makefile" title="Copy full path">&#10697;</button><a href="/Makefile" class="current">Makefile</a></li>
 <li><a href="/new.md">new.md</a></li>
 <li><a href="/nonum.md">nonum.md</a></li></ul>
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">Makefile<button class="copy-path" data-copy="<root>/Makefile" title="Copy full path">&#10697;</button><div class="views"><a href="/Makefile" class="active">Source</a><a href="/Makefile?view=diff">Diff</a><a href="/Makefile?view=raw">Raw</a></div></div>
+    <div class="path">Makefile<div class="views"><a href="/Makefile" class="active">Source</a><a href="/Makefile?view=diff">Diff</a><a href="/Makefile?view=raw">Raw</a></div></div>
     <div class="code-block with-linenos" data-lang="make"><pre><code><span class="line" id="L-1"><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">build</span></span><span class="line" id="L-2"></span><span class="line" id="L-3"><span class="nf">build</span><span class="o">:</span></span><span class="line" id="L-4"><span class="w">	</span><span class="nb">echo</span><span class="w"> </span>hi</span></code></pre></div>
   </main>
   <script type="module" src="/_static/client.js"></script>

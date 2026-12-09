@@ -39,7 +39,7 @@ content-type: text/html; charset=utf-8
 <li><a href="/notes/data.json">data.json</a></li>
 <li><a href="/notes/plain.txt">plain.txt</a></li>
 </ul></details></li>
-<li><a href="/clean.md">clean.md</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/clean.md" title="Copy full path">&#10697;</button><a href="/clean.md" class="current">clean.md</a></li>
 <li><a href="/code.py">code.py</a></li>
 <li><a href="/dirty.md">dirty.md</a></li>
 <li><a href="/doc.md">doc.md</a></li>
@@ -50,7 +50,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">clean.md<button class="copy-path" data-copy="<root>/clean.md" title="Copy full path">&#10697;</button><div class="views"><a href="/clean.md">Rendered</a><a href="/clean.md?view=edit">Edit</a><a href="/clean.md?view=diff" class="active">Diff</a><a href="/clean.md?view=source">Source</a><a href="/clean.md?view=raw">Raw</a><a href="/clean.md?view=pdf">PDF</a></div></div>
+    <div class="path">clean.md<div class="views"><a href="/clean.md">Rendered</a><a href="/clean.md?view=edit">Edit</a><a href="/clean.md?view=diff" class="active">Diff</a><a href="/clean.md?view=source">Source</a><a href="/clean.md?view=raw">Raw</a><a href="/clean.md?view=pdf">PDF</a></div></div>
     <div class="diff-controls"><span class="toggle"><a href="?view=diff" class="active">Unified</a><a href="?view=diff&amp;layout=split">Split</a></span><span class="toggle"><a href="?view=diff&amp;mode=text">Text</a><a href="?view=diff" class="active">Rendered</a></span></div><p class="diff-label">No uncommitted changes. Last commit: <sha> Edit clean.md</p><div class="bdiff unified"><div class="brow"><div class="bcell same markdown-body"><h1 id="clean">Clean</h1>
 </div></div><div class="brow"><div class="bcell del markdown-body"><p>This file has no uncommitted changes.
 Its last commit changed this line.</p>

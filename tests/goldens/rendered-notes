@@ -39,13 +39,13 @@ content-type: text/html; charset=utf-8
 <li><a href="/front.md">front.md</a></li>
 <li><a href="/history.md">history.md</a></li>
 <li><a href="/logo.bin">logo.bin</a></li>
-<li><a href="/notes.md">notes.md</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/notes.md" title="Copy full path">&#10697;</button><a href="/notes.md" class="current">notes.md</a></li>
 <li><a href="/pair-a.md">pair-a.md</a></li>
 <li><a href="/staged.md">staged.md</a></li></ul>
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">notes.md<button class="copy-path" data-copy="<root>/notes.md" title="Copy full path">&#10697;</button><div class="views"><a href="/notes.md" class="active">Rendered</a><a href="/notes.md?view=edit">Edit</a><a href="/notes.md?view=diff">Diff</a><a href="/notes.md?view=source">Source</a><a href="/notes.md?view=raw">Raw</a><a href="/notes.md?view=pdf">PDF</a></div></div>
+    <div class="path">notes.md<div class="views"><a href="/notes.md" class="active">Rendered</a><a href="/notes.md?view=edit">Edit</a><a href="/notes.md?view=diff">Diff</a><a href="/notes.md?view=source">Source</a><a href="/notes.md?view=raw">Raw</a><a href="/notes.md?view=pdf">PDF</a></div></div>
     <div class="markdown-body" data-notes-path="notes.md" data-notes-version="cb0e5407a7efab27448a476fe2fcab4881c369977be0448b0b296c99e2ae2c8c"><h1 id="notes" data-block="0">Notes</h1>
 <p data-block="1" data-noted="">A paragraph that has a note.</p>
 <aside class="md-note" data-note-block="1"><div class="md-note-text">tighten this</div></aside>

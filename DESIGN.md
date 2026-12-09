@@ -98,7 +98,7 @@ Every request path is relative to the root. One route serves everything except t
   | `pdf` | letter-size PDF | (source) |
 
 - Pages show a tab bar: `Rendered | Edit | Diff | Source | Raw | PDF` for markdown, `Source | Diff | Raw` for other text.
-- Above the tab bar, the path relative to the root, with a ⧉ button that copies the file's absolute path (the folder's, on a listing) to the clipboard and shows ✓ for a moment.
+- Above the tab bar, the path relative to the root.
 - **Edit**: the file's source in a textarea, saved with ⌘S. See [Edit](#edit).
 - **Diff**: what changed in the file, from git. See [Diff](#diff).
 - **Source**: Pygments markup with line numbers. Each line is `<span class="line" id="L-n">`; `#L-12` and `#L-10-L-20` highlight and scroll to lines. In the browser, Shiki (VS Code's grammars and `light-plus` theme) re-highlights blocks in the same shape; if the CDN is unreachable the Pygments markup stays.
@@ -239,6 +239,9 @@ binary = [".png", ".pdf", ".svg"]
 - At the top, the server list (see [Server list](#server-list)).
 - A tree of the root: every file the walk finds with the [config](#config)'s `[tree]` list, folders first, then files, case-insensitive. A folder with no files left in it isn't shown. Directory listings use the same list, one folder deep.
 - The current file is highlighted and its folders opened.
+- The current file's row has two icon buttons in front of its name, where a folder has its arrow. Each copies to the clipboard and shows ✓ for a moment. No other row has them, and a directory listing has none.
+  - ⧉ copies the file's absolute path.
+  - The GitHub mark copies the file's GitHub link, `https://github.com/<owner>/<repo>/blob/<branch>/<path from the repo top>`. Owner and repo come from the `origin` remote; the branch is the one checked out, or the commit SHA on a detached HEAD. The button is there only when the root is in a git repository whose `origin` is on `github.com`. Nothing checks that the file is pushed: until it is, the link is a 404.
 - The filter box (`/` to focus, Esc to clear) hides files whose name doesn't match, and folders with no matches, without opening or closing any. A closed folder with matches turns accent-colored and shows its count.
 - The ☰ button hides the sidebar; the choice is kept in `localStorage`.
 

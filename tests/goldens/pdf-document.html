@@ -172,10 +172,6 @@ html.scm-hidden .scm { display: none; }
   padding: 0 0.2rem; position: absolute; right: 0; top: 0;
 }
 .copy-root:hover { color: var(--accent); }
-.copy-path {
-  background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; margin-left: 4px; padding: 0 0.2rem;
-}
-.copy-path:hover { color: var(--accent); }
 .servers > summary {
   font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   line-height: 1.6;
@@ -202,6 +198,14 @@ html.scm-hidden .scm { display: none; }
 .sidebar a { color: var(--fg); display: block; padding: 1px 4px; border-radius: 3px; }
 .sidebar a:hover { background: rgba(9, 105, 218, 0.08); color: var(--accent); text-decoration: none; }
 .sidebar a.current { color: var(--accent); font-weight: 600; background: rgba(9, 105, 218, 0.12); }
+.sidebar li.current { align-items: baseline; display: flex; }
+.sidebar li.current a { flex: 1; min-width: 0; }
+.tree-copy {
+  background: none; border: 0; color: var(--muted); cursor: pointer; flex: none; font-size: 12px; line-height: 1;
+  padding: 0 2px; text-align: center; width: 1.1rem;
+}
+.tree-copy:hover { color: var(--accent); }
+.tree-copy svg { display: block; fill: currentColor; height: 12px; margin: 0 auto; width: 12px; }
 .tree-filter {
   width: 100%; margin: 0 0 0.6rem; padding: 4px 8px; font: inherit;
   border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg);

@@ -36,7 +36,7 @@ content-type: text/html; charset=utf-8
 </ul></details></li>
 <li class="dir"><details><summary>notes/</summary><ul>
 <li><a href="/notes/data.json">data.json</a></li>
-<li><a href="/notes/plain.txt">plain.txt</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/notes/plain.txt" title="Copy full path">&#10697;</button><a href="/notes/plain.txt" class="current">plain.txt</a></li>
 </ul></details></li>
 <li><a href="/clean.md">clean.md</a></li>
 <li><a href="/code.py">code.py</a></li>
@@ -49,7 +49,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">notes/plain.txt<button class="copy-path" data-copy="<root>/notes/plain.txt" title="Copy full path">&#10697;</button><div class="views"><a href="/notes/plain.txt" class="active">Source</a><a href="/notes/plain.txt?view=diff">Diff</a><a href="/notes/plain.txt?view=raw">Raw</a></div></div>
+    <div class="path">notes/plain.txt<div class="views"><a href="/notes/plain.txt" class="active">Source</a><a href="/notes/plain.txt?view=diff">Diff</a><a href="/notes/plain.txt?view=raw">Raw</a></div></div>
     <div class="code-block with-linenos"><pre><code><span class="line" id="L-1">not a source extension</span></code></pre></div>
   </main>
   <script type="module" src="/_static/client.js"></script>

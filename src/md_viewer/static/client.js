@@ -8,7 +8,6 @@ document.querySelector('.nav-toggle').addEventListener('click', function () {
   var here = decodeURIComponent(location.pathname);
   document.querySelectorAll('.tree-root a').forEach(function (a) {
     if (decodeURIComponent(a.getAttribute('href')) === here) {
-      a.classList.add('current');
       var el = a.parentElement;
       while (el) {
         if (el.tagName === 'DETAILS') el.setAttribute('open', '');
@@ -26,7 +25,7 @@ document.querySelector('.nav-toggle').addEventListener('click', function () {
   if (!input) return;
   var files = Array.prototype.slice.call(document.querySelectorAll('.tree-root li:not(.dir)'));
   var dirs = Array.prototype.slice.call(document.querySelectorAll('.tree-root li.dir'));
-  files.forEach(function (li) { li._name = li.firstElementChild.textContent; });
+  files.forEach(function (li) { li._name = li.querySelector('a').textContent; });
   dirs.forEach(function (li) {
     var badge = document.createElement('span');
     badge.className = 'match-count';
@@ -241,14 +240,14 @@ document.querySelectorAll('.content table').forEach(function (table) {
   });
 })();
 
-// The ⧉ buttons copy a path: the root beside the sidebar header (e.g. to start claude there), the
-// open file's absolute path beside the path line.
+// The copy buttons: the root's path beside the sidebar header (e.g. to start claude there), and the
+// open file's absolute path and GitHub link on its row in the tree.
 document.querySelectorAll('button[data-copy]').forEach(function (button) {
-  var label = button.textContent;
+  var label = button.innerHTML;
   button.addEventListener('click', function () {
     navigator.clipboard.writeText(button.dataset.copy).then(function () {
       button.textContent = '\u2713';
-      setTimeout(function () { button.textContent = label; }, 1200);
+      setTimeout(function () { button.innerHTML = label; }, 1200);
     }).catch(function (err) { console.warn('copy failed:', err); });
   });
 });

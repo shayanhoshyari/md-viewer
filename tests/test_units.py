@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from md_viewer.app import create_app
 from md_viewer.diff import BadDiffParam, DiffRequest
 from md_viewer.diff_blocks import block_rows, cut_blocks, mark_words, render_blocks
 from md_viewer.diff_text import intraline, unified_table
+from md_viewer.github import github_url, parse_remote
 from md_viewer.layout import resolve_safe, tree_html
 from md_viewer.markdown import MD, github_slug, parse_markdown, section_numbers_enabled
 from md_viewer.scm import Change, Scope, file_tree, parse_name_status, tree_items
@@ -303,3 +305,46 @@ def test_a_bad_files_table_is_an_error(tmp_path: Path, toml: str, message: str) 
     (tmp_path / "md-viewer.toml").write_text(toml)
     (tmp_path / "a.md").write_text("# A\n")
     assert TestClient(create_app(tmp_path)).get("/a.md").text == f"{tmp_path / 'md-viewer.toml'}: {message}"
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://github.com/someone/notes.git", ("someone", "notes")),
+        ("https://github.com/someone/notes", ("someone", "notes")),
+        ("https://token@github.com/someone/notes.git\n", ("someone", "notes")),
+        ("git@github.com:someone/my.notes.git", ("someone", "my.notes")),
+        ("ssh://git@github.com/someone/notes.git", ("someone", "notes")),
+        ("https://gitlab.com/someone/notes.git", None),
+        ("https://example.com/github.com/someone/notes", None),
+        ("/srv/git/notes.git", None),
+    ],
+)
+def test_parse_remote(url: str, expected: tuple[str, str] | None) -> None:
+    assert parse_remote(url) == expected
+
+
+def run_git(cwd: Path, *args: str) -> None:
+    subprocess.run(["git", "-c", "init.defaultBranch=main", *args], cwd=cwd, check=True, capture_output=True)
+
+
+def test_github_url_follows_origin_branch_and_the_path_from_the_repo_top(tmp_path: Path) -> None:
+    top = tmp_path.resolve() / "repo"
+    (top / "docs" / "sub").mkdir(parents=True)
+    file = top / "docs" / "sub" / "a file.md"
+    file.write_text("# A\n")
+    assert github_url(top / "docs", Path("sub/a file.md")) is None  # not a repository
+    run_git(top, "init", "-q")
+    assert github_url(top / "docs", Path("sub/a file.md")) is None  # no origin
+    run_git(top, "remote", "add", "origin", "git@github.com:someone/notes.git")
+    run_git(top, "checkout", "-q", "-b", "feature/x")
+    link = "https://github.com/someone/notes/blob/feature/x/docs/sub/a%20file.md"
+    assert github_url(top / "docs", Path("sub/a file.md")) == link
+    # The tree marks only the open file's row, with both buttons.
+    tree = tree_html(top / "docs", Path("sub/a file.md"))
+    assert tree.count("<button") == 2
+    assert f'data-copy="{file}"' in tree
+    assert f'data-copy="{link}"' in tree
+    assert "<button" not in tree_html(top / "docs", Path("sub"))
+    run_git(top, "remote", "set-url", "origin", "https://gitlab.com/someone/notes.git")
+    assert tree_html(top / "docs", Path("sub/a file.md")).count("<button") == 1

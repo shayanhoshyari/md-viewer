@@ -39,7 +39,7 @@ content-type: text/html; charset=utf-8
 <li><a href="/notes/plain.txt">plain.txt</a></li>
 </ul></details></li>
 <li><a href="/clean.md">clean.md</a></li>
-<li><a href="/code.py">code.py</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/code.py" title="Copy full path">&#10697;</button><a href="/code.py" class="current">code.py</a></li>
 <li><a href="/dirty.md">dirty.md</a></li>
 <li><a href="/doc.md">doc.md</a></li>
 <li><a href="/image.png">image.png</a></li>
@@ -49,7 +49,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">code.py<button class="copy-path" data-copy="<root>/code.py" title="Copy full path">&#10697;</button><div class="views"><a href="/code.py" class="active">Source</a><a href="/code.py?view=diff">Diff</a><a href="/code.py?view=raw">Raw</a></div></div>
+    <div class="path">code.py<div class="views"><a href="/code.py" class="active">Source</a><a href="/code.py?view=diff">Diff</a><a href="/code.py?view=raw">Raw</a></div></div>
     <div class="code-block with-linenos" data-lang="python"><pre><code><span class="line" id="L-1"><span class="sd">"""A small module."""</span></span><span class="line" id="L-2"></span><span class="line" id="L-3"></span><span class="line" id="L-4"><span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span></span><span class="line" id="L-5">    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span></span></code></pre></div>
   </main>
   <script type="module" src="/_static/client.js"></script>

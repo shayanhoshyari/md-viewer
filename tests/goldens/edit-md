@@ -41,7 +41,7 @@ content-type: text/html; charset=utf-8
 <li><a href="/clean.md">clean.md</a></li>
 <li><a href="/code.py">code.py</a></li>
 <li><a href="/dirty.md">dirty.md</a></li>
-<li><a href="/doc.md">doc.md</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/doc.md" title="Copy full path">&#10697;</button><a href="/doc.md" class="current">doc.md</a></li>
 <li><a href="/image.png">image.png</a></li>
 <li><a href="/Makefile">Makefile</a></li>
 <li><a href="/new.md">new.md</a></li>
@@ -49,7 +49,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">doc.md<button class="copy-path" data-copy="<root>/doc.md" title="Copy full path">&#10697;</button><div class="views"><a href="/doc.md">Rendered</a><a href="/doc.md?view=edit" class="active">Edit</a><a href="/doc.md?view=diff">Diff</a><a href="/doc.md?view=source">Source</a><a href="/doc.md?view=raw">Raw</a><a href="/doc.md?view=pdf">PDF</a></div></div>
+    <div class="path">doc.md<div class="views"><a href="/doc.md">Rendered</a><a href="/doc.md?view=edit" class="active">Edit</a><a href="/doc.md?view=diff">Diff</a><a href="/doc.md?view=source">Source</a><a href="/doc.md?view=raw">Raw</a><a href="/doc.md?view=pdf">PDF</a></div></div>
     <div class="edit-view"><div class="edit-bar"><button class="edit-save" type="button" title="Save (⌘S)">Save</button><span class="edit-status"></span></div><textarea class="edit-text" data-path="doc.md" data-version="87af09e887b50f48bdf89af7b433efb3d90a7abafd7b81d750fb915de588d74d" spellcheck="false">
 ---
 title: Fixture

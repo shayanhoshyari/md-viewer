@@ -49,7 +49,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">notes<button class="copy-path" data-copy="<root>/notes" title="Copy full path">&#10697;</button></div>
+    <div class="path">notes</div>
     <h1>Directory</h1><ul><li><a href="../">../</a></li>
 <li><a href="data.json">data.json</a></li>
 <li><a href="plain.txt">plain.txt</a></li></ul>

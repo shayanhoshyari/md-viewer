@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0 - 2026-12-09
+
+- The open file's row in the sidebar tree has two copy buttons in front of its name: ⧉ for the absolute path, and the GitHub mark for the file's GitHub link, `https://github.com/<owner>/<repo>/blob/<branch>/<path>`. They stay in reach however far the page is scrolled. The GitHub button shows only when the served folder is in a git repository whose `origin` is on `github.com`.
+- The ⧉ button above the tab bar is gone, and with it copying a folder's path from its listing. The sidebar header still copies the root's path.
+
 ## 0.30.0 - 2026-12-07
 
 - `./install` links the `md-viewer` command into `~/.local/bin/` and the skill into the skill folders of Claude Code, Codex and Antigravity; `./uninstall` removes the links. They replace the `ln -s` lines in the README.

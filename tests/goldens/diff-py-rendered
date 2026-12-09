@@ -40,7 +40,7 @@ content-type: text/html; charset=utf-8
 <li><a href="/notes/plain.txt">plain.txt</a></li>
 </ul></details></li>
 <li><a href="/clean.md">clean.md</a></li>
-<li><a href="/code.py">code.py</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/code.py" title="Copy full path">&#10697;</button><a href="/code.py" class="current">code.py</a></li>
 <li><a href="/dirty.md">dirty.md</a></li>
 <li><a href="/doc.md">doc.md</a></li>
 <li><a href="/image.png">image.png</a></li>
@@ -50,7 +50,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">code.py<button class="copy-path" data-copy="<root>/code.py" title="Copy full path">&#10697;</button><div class="views"><a href="/code.py">Source</a><a href="/code.py?view=diff" class="active">Diff</a><a href="/code.py?view=raw">Raw</a></div></div>
+    <div class="path">code.py<div class="views"><a href="/code.py">Source</a><a href="/code.py?view=diff" class="active">Diff</a><a href="/code.py?view=raw">Raw</a></div></div>
     <div class="diff-controls"><span class="toggle"><a href="?view=diff" class="active">Unified</a><a href="?view=diff&amp;layout=split">Split</a></span></div><p class="diff-label">No uncommitted changes. Last commit: <sha> Add fixture</p><table class="diff unified"><colgroup><col class="ln"><col class="ln"><col></colgroup><tbody><tr><td class="ln"></td><td class="ln">1</td><td class="add">&quot;&quot;&quot;A small module.&quot;&quot;&quot;</td></tr><tr><td class="ln"></td><td class="ln">2</td><td class="add"></td></tr><tr><td class="ln"></td><td class="ln">3</td><td class="add"></td></tr><tr><td class="ln"></td><td class="ln">4</td><td class="add">def add(a: int, b: int) -&gt; int:</td></tr><tr><td class="ln"></td><td class="ln">5</td><td class="add">    return a + b</td></tr></tbody></table>
   </main>
   <button class="scm-toggle" title="Toggle source control">&#8644;</button>

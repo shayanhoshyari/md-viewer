@@ -39,14 +39,14 @@ content-type: text/html; charset=utf-8
 <li><a href="/blocks.md">blocks.md</a></li>
 <li><a href="/front.md">front.md</a></li>
 <li><a href="/history.md">history.md</a></li>
-<li><a href="/logo.bin">logo.bin</a></li>
+<li class="current"><button class="tree-copy" data-copy="<root>/logo.bin" title="Copy full path">&#10697;</button><a href="/logo.bin" class="current">logo.bin</a></li>
 <li><a href="/notes.md">notes.md</a></li>
 <li><a href="/pair-a.md">pair-a.md</a></li>
 <li><a href="/staged.md">staged.md</a></li></ul>
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
-    <div class="path">logo.bin<button class="copy-path" data-copy="<root>/logo.bin" title="Copy full path">&#10697;</button><div class="views"><a href="/logo.bin?view=diff" class="active">Diff</a></div></div>
+    <div class="path">logo.bin<div class="views"><a href="/logo.bin?view=diff" class="active">Diff</a></div></div>
     <p class="diff-label">Binary file: no text diff.</p>
   </main>
   <button class="scm-toggle" title="Toggle source control">&#8644;</button>
