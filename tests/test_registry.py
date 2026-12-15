@@ -20,11 +20,10 @@ from md_viewer import registry
 from md_viewer.app import create_app
 
 
-@pytest.fixture(autouse=True)
-def state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    folder = tmp_path / "state"
-    monkeypatch.setenv("MD_VIEWER_STATE_DIR", str(folder))
-    return folder
+@pytest.fixture
+def state(state_folder: Path) -> Path:
+    """The registry folder."""
+    return state_folder / "servers"
 
 
 def stub(answer_id: str, delay: float = 0.0) -> ThreadingHTTPServer:
@@ -99,7 +98,7 @@ def test_wrong_id_is_pruned(state: Path, stubs: list[ThreadingHTTPServer]) -> No
 
 
 def test_corrupt_entry_is_pruned(state: Path) -> None:
-    state.mkdir()
+    state.mkdir(parents=True)
     (state / "bad.json").write_text("{not json")
     assert registry.live_servers("self") == []
     assert list(state.iterdir()) == []

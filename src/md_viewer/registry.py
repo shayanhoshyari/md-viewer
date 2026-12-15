@@ -19,12 +19,17 @@ RESTART_TIMEOUT = 15.0
 
 
 def state_dir() -> Path:
-    """The registry folder; `MD_VIEWER_STATE_DIR` overrides it."""
+    """md-viewer's state folder, holding the registry and the settings; `MD_VIEWER_STATE_DIR` overrides it."""
     override = os.environ.get("MD_VIEWER_STATE_DIR")
     if override is not None and override != "":
         return Path(override)
     base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
-    return Path(base) / "md-viewer" / "servers"
+    return Path(base) / "md-viewer"
+
+
+def servers_dir() -> Path:
+    """The registry folder: one entry per running server."""
+    return state_dir() / "servers"
 
 
 @dataclass(frozen=True)
@@ -41,7 +46,7 @@ class Server:
 
 def register(root: Path, host: str, port: int) -> str:
     """Write this server's entry and return its id."""
-    folder = state_dir()
+    folder = servers_dir()
     folder.mkdir(parents=True, exist_ok=True)
     server_id = uuid.uuid4().hex
     entry = {
@@ -64,7 +69,7 @@ def register(root: Path, host: str, port: int) -> str:
 
 
 def unregister(server_id: str) -> None:
-    (state_dir() / f"{server_id}.json").unlink(missing_ok=True)
+    (servers_dir() / f"{server_id}.json").unlink(missing_ok=True)
 
 
 def whoami(port: int, timeout: float = PROBE_TIMEOUT) -> str | None:
@@ -125,7 +130,7 @@ def read_entry(path: Path) -> Server | None:
 
 def live_servers(self_id: str | None) -> list[Server]:
     """Every registered server that answers, this one included without a probe; dead entries are deleted."""
-    folder = state_dir()
+    folder = servers_dir()
     try:
         paths = sorted(folder.glob("*.json"))
     except OSError:

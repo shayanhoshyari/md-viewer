@@ -22,13 +22,14 @@ from starlette.background import BackgroundTask
 
 from md_viewer.config import ConfigError, find_config
 from md_viewer.diff import render_diff
-from md_viewer.highlight import PYGMENTS_FORMATTER, render_source
+from md_viewer.highlight import pygments_css_text, render_source
 from md_viewer.layout import CLIENT_JS, STYLE, directory_listing, page, resolve_safe, short_path, view_links
 from md_viewer.markdown import LINE_OFFSET, note_targets, parse_markdown, render_markdown
 from md_viewer.notes import NoteError, delete_note, set_note, version
 from md_viewer.pdf import PDF_SETUP_HINT, render_pdf
 from md_viewer.registry import live_servers, unregister
 from md_viewer.scm import source_control_panel
+from md_viewer.settings import Theme, save_settings
 
 
 def looks_like_text(path: Path) -> bool:
@@ -69,6 +70,12 @@ class FileWrite(BaseModel):
     path: str
     version: str
     text: str
+
+
+class SettingsUpdate(BaseModel):
+    """`POST /_settings`: the settings to change, kept for every server."""
+
+    theme: Theme
 
 
 def error(status: int, message: str) -> JSONResponse:
@@ -222,7 +229,7 @@ def create_app(root: Path, server_id: str | None = None, restart_argv: list[str]
 
     @app.get("/_static/pygments.css", include_in_schema=False)
     def pygments_css() -> Response:
-        return Response(PYGMENTS_FORMATTER.get_style_defs(".code-block"), media_type="text/css")
+        return Response(pygments_css_text(), media_type="text/css")
 
     @app.get("/_static/client.js", include_in_schema=False)
     def client() -> Response:
@@ -293,6 +300,15 @@ def create_app(root: Path, server_id: str | None = None, restart_argv: list[str]
         """Replace a markdown file's text, from the Edit view."""
         write = await write_request(request, FileWrite)
         return write if isinstance(write, JSONResponse) else apply_file(root, write)
+
+    @app.post("/_settings", openapi_extra=body_schema(SettingsUpdate))
+    async def settings_route(request: Request) -> Response:
+        """Save settings for every server, such as the theme."""
+        update = await write_request(request, SettingsUpdate)
+        if isinstance(update, JSONResponse):
+            return update
+        save_settings(update.model_dump())
+        return JSONResponse(update.model_dump())
 
     @app.get("/{request_path:path}", include_in_schema=False)
     def serve(request: Request, request_path: str = "", view: str = "") -> Response:

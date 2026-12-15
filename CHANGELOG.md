@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0 - 2026-12-14
+
+- Dark mode. Pages follow the system's light or dark setting; the button at the top right switches between following the system, dark and light. The choice is saved in `~/.local/state/md-viewer/settings.json`, so it holds in every server and after restarts. Code, Mermaid diagrams, diffs, notes and callouts all have dark colors; PlantUML diagrams sit on a white card; PDFs stay light.
+- New `POST /_settings` route saves the choice, under the same checks as notes and Edit.
+- `MD_VIEWER_STATE_DIR` now names md-viewer's whole state folder; the server registry is its `servers/` subfolder.
+
 ## 0.31.0 - 2026-12-09
 
 - The open file's row in the sidebar tree has two copy buttons in front of its name: ⧉ for the absolute path, and the GitHub mark for the file's GitHub link, `https://github.com/<owner>/<repo>/blob/<branch>/<path>`. They stay in reach however far the page is scrolled. The GitHub button shows only when the served folder is in a git repository whose `origin` is on `github.com`.

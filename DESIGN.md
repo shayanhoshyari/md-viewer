@@ -31,7 +31,7 @@ md-viewer restart
   - If a live server already serves the same root, the command prints the URL line with that server's port and exits 0, starting nothing.
   - Otherwise it starts `python -m md_viewer serve PATH --host H --port N --log-file [FILE]` (`FILE` when given) in a new session (`setsid`), with stdin, stdout and stderr on `/dev/null`: no controlling terminal, so closing the terminal, Ctrl-C and the end of an agent's background task don't reach it. When the command exits, launchd (process 1) adopts the server.
   - It waits, for up to 15 seconds, until a registry entry with the child's process ID answers, then prints the URL line and exits 0. If the child exits first, or the wait runs out (the child is then killed), it prints `failed to start, see <log>` to stderr and exits 1. An error before logging is set up is lost; running in the foreground shows it.
-- `bin/md-viewer` runs the package with `uv run --frozen --no-dev --project <this folder>`, so it works from any directory and through the `~/.local/bin/md-viewer` link that `./install` makes. The first run builds `.venv/`.
+- `bin/md-viewer` runs the package with `uv run --quiet --frozen --no-dev --project <this folder>`, so it works from any directory and through the `~/.local/bin/md-viewer` link that `./install` makes. The first run builds `.venv/`.
 
 ### md-viewer notes
 
@@ -81,9 +81,9 @@ Other code imports only what `md_viewer` exports in `__all__`; every other modul
 
 ## Routes and views
 
-Every request path is relative to the root. One route serves everything except the three static files, `PUT` and `DELETE /_notes` (see [Notes](#notes)), `PUT /_file` (see [Edit](#edit)), `GET /_whoami`, `GET /_servers`, `POST /_restart` and `POST /_kill` (see [Server list](#server-list)). The API is described by Swagger UI at `/_docs` and the OpenAPI schema at `/_openapi.json`, which list only the `/_notes`, `/_file`, `/_whoami`, `/_servers`, `/_restart` and `/_kill` routes. FastAPI's default `/docs`, `/redoc` and `/openapi.json` are off, so those paths reach the served folder like any other.
+Every request path is relative to the root. One route serves everything except the three static files, `PUT` and `DELETE /_notes` (see [Notes](#notes)), `PUT /_file` (see [Edit](#edit)), `GET /_whoami`, `GET /_servers`, `POST /_restart` and `POST /_kill` (see [Server list](#server-list)), and `POST /_settings` (see [Theme](#theme)). The API is described by Swagger UI at `/_docs` and the OpenAPI schema at `/_openapi.json`, which list only the `/_notes`, `/_file`, `/_whoami`, `/_servers`, `/_restart`, `/_kill` and `/_settings` routes. FastAPI's default `/docs`, `/redoc` and `/openapi.json` are off, so those paths reach the served folder like any other.
 
-- `/_static/style.css`, `/_static/client.js`: package files from `static/`. `/_static/pygments.css`: the Pygments `friendly` style, scoped to `.code-block`.
+- `/_static/style.css`, `/_static/client.js`: package files from `static/`. `/_static/pygments.css`: the Pygments `friendly` style, scoped to `.code-block`, then the `github-dark` style's token colors, scoped to `html[data-theme="dark"] .code-block`.
 - A folder redirects to its `README.md`, else its `AGENTS.md`, else shows a listing of its entries (with `../` below the root).
 - A file is binary when the [config](#config)'s `[files] binary` list names it or its suffix, or when it doesn't look like text (a NUL byte or invalid UTF-8 in its first 8 KB). Anything else is text and gets views, whatever its name: `.gitignore`, `Dockerfile` and `.txt` open as source. A binary file is served as-is with a type guessed from its name, for the browser to show or download, except that `?view=diff` gives a diff page saying it is binary, with the source control panel (tab `Diff`).
 - Text files take `?view=`:
@@ -101,7 +101,7 @@ Every request path is relative to the root. One route serves everything except t
 - Above the tab bar, the path relative to the root.
 - **Edit**: the file's source in a textarea, saved with ⌘S. See [Edit](#edit).
 - **Diff**: what changed in the file, from git. See [Diff](#diff).
-- **Source**: Pygments markup with line numbers. Each line is `<span class="line" id="L-n">`; `#L-12` and `#L-10-L-20` highlight and scroll to lines. In the browser, Shiki (VS Code's grammars and `light-plus` theme) re-highlights blocks in the same shape; if the CDN is unreachable the Pygments markup stays.
+- **Source**: Pygments markup with line numbers. Each line is `<span class="line" id="L-n">`; `#L-12` and `#L-10-L-20` highlight and scroll to lines. In the browser, Shiki (VS Code's grammars and its `light-plus` and `dark-plus` themes, see [Theme](#theme)) re-highlights blocks in the same shape; if the CDN is unreachable the Pygments markup stays.
 
 ## Diff
 
@@ -249,12 +249,23 @@ binary = [".png", ".pdf", ".svg"]
 
 Every running md-viewer is listed at the top of every page, so you can jump between them. There is no daemon: each server registers in a shared folder, and whoever reads the list checks the entries and prunes the dead ones.
 
-- **Registry**: `$XDG_STATE_HOME/md-viewer/servers/` (default `~/.local/state/md-viewer/servers/`), or `MD_VIEWER_STATE_DIR`. Each server writes one file, `<id>.json` with `{id, pid, host, port, root, started}`, where `id` is a random UUID. The file is written to a temp name and renamed into place. A server writes and deletes only its own file, except that a reader deletes the files of servers it found dead.
+- **Registry**: `servers/` in md-viewer's state folder, `$XDG_STATE_HOME/md-viewer/` (default `~/.local/state/md-viewer/`), or `MD_VIEWER_STATE_DIR`. Each server writes one file, `<id>.json` with `{id, pid, host, port, root, started}`, where `id` is a random UUID. The file is written to a temp name and renamed into place. A server writes and deletes only its own file, except that a reader deletes the files of servers it found dead.
 - **Liveness**: `GET /_whoami` answers `{id, root}`. An entry is alive when `http://127.0.0.1:<port>/_whoami` answers its `id` within 300 ms. All entries are probed at once, in threads. Connection refused, a different `id`, a bad answer or an unreadable file deletes the entry. A timeout hides it but keeps it, in case the server is only busy. The server's own entry isn't probed.
 - **`GET /_servers`**: `[{root, label, url, current}]`, sorted by root. `label` is the root with the home folder written `~`. This server is included with `url` `/` and `current` true. An app made without a registry id lists only itself.
 - **`POST /_restart`**: answers 202, then, after the answer is sent, the server deletes its registry entry and replaces itself with `os.execv`, running `python -m md_viewer serve <path> --host <host> --port <bound port>`, plus `--log-file <file>` when the server logs to one, so it keeps logging to the same file. The process ID, parent, output and working folder stay; the code is loaded again from disk. The port is the one actually bound, so a server started on a free port comes back on the same one. There is no graceful shutdown: requests in flight are dropped. The entry is deleted first because the new process registers under a new id, and the old entry, with the same process and port, would otherwise still look alive. An app made without a restart command answers 404.
 - **`POST /_kill`**: answers 202 with `{stopping: true}`, then, after the answer is sent, the server sends itself `SIGTERM`, so it shuts down as on `kill <pid>`: it unregisters and deletes its log files. It takes no body. `Host` must be a loopback name; `Origin` may be absent (`curl`) or any loopback origin over `http` on any port, since the request comes from another server's page, and the answer carries `Access-Control-Allow-Origin` for it. Anything else is 403. An app made without a registry id answers 404.
 - **Sidebar**: the header is this server's folder name, with the `~` path as its tooltip. Beside it, a ⧉ button copies the absolute root path to the clipboard (for `cd` and starting `claude` there) and shows ✓ for a moment. Clicking it opens a list fetched from `/_servers` each time it opens, showing each other server's folder name with its `~` path below, linking to its `url`. While loading it says "Looking…"; with none it says "No other servers". Hovering a server shows × at the row's right; clicking it sends that server `POST /_kill` and removes the row, or shows `Could not stop: …` in place of its path. There is no confirmation, and the current server has no ×.
+
+## Theme
+
+Pages are light or dark. The choice is `auto` (the default, following the system's `prefers-color-scheme`), `light` or `dark`, and holds for every server.
+
+- **Button**: fixed at the top right (left of the source control button when there is one): ◐ for `auto`, ☾ for `dark`, ☀ for `light`. A click moves auto → dark → light → auto, switches the page at once, and saves the choice. In `auto`, the page follows the system setting as it changes.
+- **Saved**: `settings.json` in the state folder (see [Server list](#server-list)), `{"theme": …}`, written to a temp name and renamed into place; other keys in it are kept. Every page reads it, so the choice reaches every server, every tab on its next load, and restarts. A missing or unreadable file, or an unknown value, is `auto`.
+- **`POST /_settings`**: `{"theme": "auto" | "light" | "dark"}`, under the same checks as the other writes (see [Security](#security)); it answers with what it saved. Any other value is 400.
+- **Page**: the server writes the choice as `data-theme-choice` on `<html>`, and a script in the head sets `data-theme="light"` or `"dark"` before the page draws. The dark colors are GitHub's dark palette, set under `html[data-theme="dark"]`.
+- **Renderers**: Shiki writes both themes' colors and the page picks one, so a switch doesn't re-highlight; the Pygments fallback has its dark style. Mermaid draws with its `dark` theme on a dark page, and draws again from the source on a switch. PlantUML SVGs stay as the server draws them, on a white card. Math takes the text color.
+- The PDF view is always light.
 
 ## PDF
 
@@ -274,9 +285,10 @@ The server itself never fetches anything except, for the PDF view, PlantUML SVGs
 
 - It binds `127.0.0.1` by default.
 - Every request path is resolved, symlinks included, and must stay under the root; anything else is a 404.
-- There are two writes, both to an existing `.md` file under the root, and both refused unless the file still has the version the page showed. Each writes a temp file in the same folder and renames it over the original, keeping its mode.
+- There are two writes to files under the root, both to an existing `.md` file, and both refused unless the file still has the version the page showed. Each writes a temp file in the same folder and renames it over the original, keeping its mode.
   - `PUT` or `DELETE /_notes` changes only notes: the server builds the new text and refuses unless removing every note from the old and the new text (a note line whole; a row note with the one space before it) leaves them identical. Line endings and the final newline are kept.
   - `PUT /_file` ([Edit](#edit)) writes any text the page sends.
+- `POST /_settings` writes only md-viewer's own `settings.json`, outside the root (see [Theme](#theme)).
 - Writes are accepted only when `Host` is a loopback name (`127.0.0.1`, `localhost`, `[::1]`, so a rebound DNS name fails), `Origin` is that same `http://host:port`, and the body is `application/json`, which a page on another site can't send without a CORS preflight that the server never grants. Notes and Edit therefore work only from the machine running the server.
 - `POST /_kill` is the one request a page on another origin may send: any loopback `http` page can stop the server, and nothing else.
 - Query values reach git only as commit SHAs that match `^[0-9a-f]{7,40}$` and that `git rev-parse --verify` accepts.

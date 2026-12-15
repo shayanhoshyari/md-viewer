@@ -20,8 +20,11 @@ from pygments.util import ClassNotFound
 # lump together. Both stages emit the same `<span class="line" id="L-n">` shape,
 # so line anchors and highlighting work regardless of which stage you see.
 PYGMENTS_STYLE = "friendly"
+PYGMENTS_DARK_STYLE = "github-dark"
 SHIKI_VERSION = "3.23.0"
 SHIKI_THEME = "light-plus"
+SHIKI_DARK_THEME = "dark-plus"
+DARK_SCOPE = 'html[data-theme="dark"] .code-block'
 
 
 # Grammars fetched on demand, so this list costs nothing until a page uses one.
@@ -60,6 +63,17 @@ SHIKI_LANGS = {
 
 
 PYGMENTS_FORMATTER = HtmlFormatter(style=PYGMENTS_STYLE, linespans="L")
+
+
+def pygments_css_text() -> str:
+    """The light style for `.code-block`, then the dark style's token colors for dark pages.
+    The dark block's own background and text color come from style.css, like the light one's."""
+    light = str(PYGMENTS_FORMATTER.get_style_defs(".code-block"))
+    dark = str(HtmlFormatter(style=PYGMENTS_DARK_STYLE).get_style_defs(DARK_SCOPE))
+    tokens = [line for line in dark.splitlines() if line.startswith(DARK_SCOPE + " .")]
+    return light + "\n" + "\n".join(tokens) + "\n"
+
+
 LINE_SPAN_RE = re.compile(r'<span id="L-(\d+)">')
 
 

@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 2
 requires-python = ">=3.13"
 
 [[package]]
@@ -379,7 +379,7 @@ plugins = [
 
 [[package]]
 name = "md-viewer"
-version = "0.31.0"
+version = "0.32.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },

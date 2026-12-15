@@ -1,4 +1,42 @@
 
+// Theme: the server writes the saved choice as data-theme-choice and the head script turns it
+// into data-theme. The button moves to the next choice, applies it and saves it for every server.
+(function () {
+  var root = document.documentElement;
+  var button = document.querySelector('.theme-toggle');
+  if (!button) return;
+  var media = matchMedia('(prefers-color-scheme: dark)');
+  var NEXT = { auto: 'dark', dark: 'light', light: 'auto' };
+  var BUTTON = {
+    auto: ['\u25D0', 'Theme: follows the system. Click for dark'],
+    dark: ['\u263E', 'Theme: dark. Click for light'],
+    light: ['\u2600', 'Theme: light. Click to follow the system'],
+  };
+  function apply(choice) {
+    root.dataset.themeChoice = choice;
+    button.textContent = BUTTON[choice][0];
+    button.title = BUTTON[choice][1];
+    var theme = choice === 'dark' || (choice === 'auto' && media.matches) ? 'dark' : 'light';
+    if (root.dataset.theme === theme) return;
+    root.dataset.theme = theme;
+    if (window.__renderMermaid) window.__renderMermaid(theme === 'dark');
+  }
+  media.addEventListener('change', function () {
+    if (root.dataset.themeChoice === 'auto') apply('auto');
+  });
+  button.addEventListener('click', function () {
+    var choice = NEXT[root.dataset.themeChoice] || 'dark';
+    apply(choice);
+    fetch('/_settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme: choice }),
+    }).then(function (r) {
+      if (!r.ok) console.warn('theme not saved:', r.status);
+    }, function (err) { console.warn('theme not saved:', err); });
+  });
+})();
+
 document.querySelector('.nav-toggle').addEventListener('click', function () {
   var hidden = document.documentElement.classList.toggle('nav-hidden');
   try { localStorage.setItem('navHidden', hidden ? '1' : ''); } catch (e) {}
@@ -141,11 +179,12 @@ document.querySelectorAll('.content table').forEach(function (table) {
   var BASE = 'https://esm.sh/';
   var V = window.__shikiVersion;
   var THEME = window.__shikiTheme;
+  var DARK_THEME = window.__shikiDarkTheme;
   try {
     var core = await import(BASE + 'shiki@' + V + '/core');
     var engineMod = await import(BASE + 'shiki@' + V + '/engine/javascript');
     var highlighter = await core.createHighlighterCore({
-      themes: [import(BASE + '@shikijs/themes@' + V + '/' + THEME)],
+      themes: [THEME, DARK_THEME].map(function (t) { return import(BASE + '@shikijs/themes@' + V + '/' + t); }),
       langs: langs.map(function (l) { return import(BASE + '@shikijs/langs@' + V + '/' + l); }),
       engine: engineMod.createJavaScriptRegexEngine({ forgiving: true }),
     });
@@ -163,7 +202,9 @@ document.querySelectorAll('.content table').forEach(function (table) {
         : code.textContent.replace(/\n$/, '');
       var html = highlighter.codeToHtml(text, {
         lang: lang,
-        theme: THEME,
+        // Both themes' colors go into CSS variables, which style.css picks from by the page's theme.
+        themes: { light: THEME, dark: DARK_THEME },
+        defaultColor: false,
         transformers: [{
           // Keep the server's line shape so #L-n anchors keep resolving.
           line: function (node, line) { node.properties.id = 'L-' + line; },

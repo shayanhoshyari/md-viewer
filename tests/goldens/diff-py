@@ -2,7 +2,7 @@ status: 200
 content-type: text/html; charset=utf-8
 
 <!doctype html>
-<html>
+<html data-theme-choice="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,14 +11,31 @@ content-type: text/html; charset=utf-8
   <link rel="stylesheet" href="/_static/pygments.css">
   <link rel="stylesheet" href="/_static/style.css">
   <script>
+    (function () {
+      var root = document.documentElement, choice = root.dataset.themeChoice;
+      var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      root.dataset.theme = dark ? "dark" : "light";
+    })();
     try { if (localStorage.getItem("navHidden")) document.documentElement.classList.add("nav-hidden"); } catch (e) {}
     try { if (localStorage.getItem("scmHidden")) document.documentElement.classList.add("scm-hidden"); } catch (e) {}
     window.__shikiVersion = "3.23.0";
     window.__shikiTheme = "light-plus";
+    window.__shikiDarkTheme = "dark-plus";
   </script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-    mermaid.initialize({ startOnLoad: true });
+    const nodes = [...document.querySelectorAll(".mermaid")];
+    for (const el of nodes) el.dataset.source = el.textContent;
+    // Draws every diagram from its source; client.js calls it again when the theme changes.
+    window.__renderMermaid = (dark) => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "default" });
+      for (const el of nodes) {
+        el.removeAttribute("data-processed");
+        el.textContent = el.dataset.source;
+      }
+      return nodes.length ? mermaid.run({ nodes }) : Promise.resolve();
+    };
+    window.__renderMermaid(document.documentElement.dataset.theme === "dark");
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
   <script type="module">
@@ -50,6 +67,7 @@ content-type: text/html; charset=utf-8
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
+    <button class="theme-toggle" title="Theme: follows the system. Click for dark">&#9680;</button>
     <div class="path">code.py<div class="views"><a href="/code.py">Source</a><a href="/code.py?view=diff" class="active">Diff</a><a href="/code.py?view=raw">Raw</a></div></div>
     <div class="diff-controls"><span class="toggle"><a href="?view=diff" class="active">Unified</a><a href="?view=diff&amp;layout=split">Split</a></span></div><p class="diff-label">No uncommitted changes. Last commit: <sha> Add fixture</p><table class="diff unified"><colgroup><col class="ln"><col class="ln"><col></colgroup><tbody><tr><td class="ln"></td><td class="ln">1</td><td class="add">&quot;&quot;&quot;A small module.&quot;&quot;&quot;</td></tr><tr><td class="ln"></td><td class="ln">2</td><td class="add"></td></tr><tr><td class="ln"></td><td class="ln">3</td><td class="add"></td></tr><tr><td class="ln"></td><td class="ln">4</td><td class="add">def add(a: int, b: int) -&gt; int:</td></tr><tr><td class="ln"></td><td class="ln">5</td><td class="add">    return a + b</td></tr></tbody></table>
   </main>

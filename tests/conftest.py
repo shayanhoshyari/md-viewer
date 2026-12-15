@@ -31,6 +31,14 @@ def git(cwd: Path, *args: str, date: str = "2026-01-01T00:00:00Z") -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def state_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """md-viewer's state folder (registry and settings) inside `tmp_path`, so no test reads or writes the real one."""
+    folder = tmp_path / "state"
+    monkeypatch.setenv("MD_VIEWER_STATE_DIR", str(folder))
+    return folder
+
+
 @pytest.fixture(scope="session")
 def repo(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The fixture as a repo: two commits, then dirty.md edited, new.md never committed, a link out."""

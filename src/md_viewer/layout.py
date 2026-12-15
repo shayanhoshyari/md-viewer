@@ -11,7 +11,8 @@ from fastapi import HTTPException
 
 from md_viewer.config import find_config, listing, walk
 from md_viewer.github import github_url
-from md_viewer.highlight import SHIKI_THEME, SHIKI_VERSION
+from md_viewer.highlight import SHIKI_DARK_THEME, SHIKI_THEME, SHIKI_VERSION
+from md_viewer.settings import Theme, read_theme
 
 
 def static_text(name: str) -> str:
@@ -126,6 +127,19 @@ def servers_html(root: Path) -> str:
     )
 
 
+# The theme button's label and title for each choice; a click moves to the next one.
+THEME_BUTTON = {
+    "auto": ("&#9680;", "Theme: follows the system. Click for dark"),
+    "dark": ("&#9790;", "Theme: dark. Click for light"),
+    "light": ("&#9728;", "Theme: light. Click to follow the system"),
+}
+
+
+def theme_button(choice: Theme) -> str:
+    label, title = THEME_BUTTON[choice]
+    return f'<button class="theme-toggle" title="{title}">{label}</button>'
+
+
 def page(root: Path, title: str, body: str, rel: Path, views: str = "", panel: str = "") -> str:
     body_class = ' class="has-scm"' if panel else ""
     scm_html = ""
@@ -136,8 +150,9 @@ def page(root: Path, title: str, body: str, rel: Path, views: str = "", panel: s
             '\n    try { if (localStorage.getItem("scmHidden")) '
             'document.documentElement.classList.add("scm-hidden"); } catch (e) {}'
         )
+    choice = read_theme()
     return f"""<!doctype html>
-<html>
+<html data-theme-choice="{choice}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -146,13 +161,30 @@ def page(root: Path, title: str, body: str, rel: Path, views: str = "", panel: s
   <link rel="stylesheet" href="/_static/pygments.css">
   <link rel="stylesheet" href="/_static/style.css">
   <script>
+    (function () {{
+      var root = document.documentElement, choice = root.dataset.themeChoice;
+      var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      root.dataset.theme = dark ? "dark" : "light";
+    }})();
     try {{ if (localStorage.getItem("navHidden")) document.documentElement.classList.add("nav-hidden"); }} catch (e) {{}}{scm_script}
     window.__shikiVersion = "{SHIKI_VERSION}";
     window.__shikiTheme = "{SHIKI_THEME}";
+    window.__shikiDarkTheme = "{SHIKI_DARK_THEME}";
   </script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-    mermaid.initialize({{ startOnLoad: true }});
+    const nodes = [...document.querySelectorAll(".mermaid")];
+    for (const el of nodes) el.dataset.source = el.textContent;
+    // Draws every diagram from its source; client.js calls it again when the theme changes.
+    window.__renderMermaid = (dark) => {{
+      mermaid.initialize({{ startOnLoad: false, theme: dark ? "dark" : "default" }});
+      for (const el of nodes) {{
+        el.removeAttribute("data-processed");
+        el.textContent = el.dataset.source;
+      }}
+      return nodes.length ? mermaid.run({{ nodes }}) : Promise.resolve();
+    }};
+    window.__renderMermaid(document.documentElement.dataset.theme === "dark");
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@{KATEX_VERSION}/dist/katex.min.css">
   <script type="module">
@@ -170,6 +202,7 @@ def page(root: Path, title: str, body: str, rel: Path, views: str = "", panel: s
   </aside>
   <main class="content">
     <button class="nav-toggle" title="Toggle sidebar">&#9776;</button>
+    {theme_button(choice)}
     <div class="path">{html.escape(rel.as_posix())}{views}</div>
     {body}
   </main>{scm_html}

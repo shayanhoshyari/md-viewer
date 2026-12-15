@@ -98,7 +98,11 @@ def default_log_file(pid: int) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="md-viewer", description="Browse markdown and source files, and their notes.")
+    parser = argparse.ArgumentParser(
+        epilog="Agents: load the xv-md-viewer skill first; it is the usage guide.",
+        prog="md-viewer",
+        description="Browse markdown and source files, and their notes.",
+    )
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
     serve = commands.add_parser(
         "serve", help="serve a folder in the browser", description="Serve a folder in the browser."
